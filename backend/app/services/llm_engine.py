@@ -34,7 +34,7 @@ Réponds en JSON avec le format : {{"recommendations": ["...", "...", "..."]}}
 """
 
 
-async def get_llm_recommendations(user_profile: dict, budget: dict, insights: dict) -> list[str]:
+def get_llm_recommendations(user_profile: dict, budget: dict, insights: dict) -> list[str]:
     """
     Call Anthropic Claude API for personalized recommendations.
     Falls back to rule-based if API key missing.
@@ -44,8 +44,8 @@ async def get_llm_recommendations(user_profile: dict, budget: dict, insights: di
 
     prompt = build_llm_prompt(user_profile, budget, insights)
 
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
+    with httpx.Client() as client:
+        response = client.post(
             "https://api.anthropic.com/v1/messages",
             headers={
                 "x-api-key": ANTHROPIC_API_KEY,
