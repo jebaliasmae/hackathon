@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendMind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --ink-muted: #6b6b6b;
+      --ink-faint: #c8c8c8;
+      --surface: #f7f5f0;
+      --surface-alt: #edeae3;
+      --white: #ffffff;
+      --accent: #2d6a4f;
+      --accent-light: #d8f3dc;
+      --accent-dark: #1b4332;
+      --warn: #e63946;
+      --warn-light: #fde8ea;
+      --gold: #e9c46a;
+      --gold-light: #fdf4d5;
+      --border: #e0ddd5;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ---- APP SHELL ---- */
+    #app { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ---- HEADER ---- */
+    .header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Instrument Serif', serif;
+      font-size: 24px;
+      color: var(--accent-dark);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .nav { display: flex; gap: 4px; }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--ink); }
+    .nav-btn.active { background: var(--accent-light); color: var(--accent-dark); }
+
+    /* ---- MAIN ---- */
+    .main { flex: 1; padding: 40px 32px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+    /* ---- CARDS ---- */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 20px;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    /* ---- GRID ---- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+    /* ---- STAT CARD ---- */
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .stat-card.green::before { background: var(--accent); }
+    .stat-card.gold::before { background: var(--gold); }
+    .stat-card.red::before { background: var(--warn); }
+    .stat-card.blue::before { background: #4361ee; }
+    .stat-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-muted); margin-bottom: 8px; }
+    .stat-value { font-family: 'Instrument Serif', serif; font-size: 36px; color: var(--ink); line-height: 1; }
+    .stat-sub { font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
+
+    /* ---- PROGRESS BAR ---- */
+    .progress-wrap { margin: 12px 0; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-muted); margin-bottom: 6px; }
+    .progress-track {
+      background: var(--surface-alt);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .progress-fill.green { background: var(--accent); }
+    .progress-fill.gold { background: var(--gold); }
+    .progress-fill.red { background: var(--warn); }
+
+    /* ---- CATEGORY BARS ---- */
+    .cat-row { margin: 10px 0; }
+    .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .cat-name { font-size: 14px; font-weight: 500; text-transform: capitalize; }
+    .cat-amounts { font-size: 13px; color: var(--ink-muted); }
+    .cat-over { color: var(--warn); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-green { background: var(--accent-light); color: var(--accent-dark); }
+    .badge-red { background: var(--warn-light); color: var(--warn); }
+    .badge-gold { background: var(--gold-light); color: #8a6d00; }
+
+    /* ---- TRANSACTIONS ---- */
+    .txn-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .txn-item:last-child { border-bottom: none; }
+    .txn-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .txn-info { flex: 1; }
+    .txn-desc { font-weight: 500; font-size: 14px; }
+    .txn-cat { font-size: 12px; color: var(--ink-muted); text-transform: capitalize; }
+    .txn-amount { font-family: 'Instrument Serif', serif; font-size: 18px; color: var(--warn); }
+
+    /* ---- FORMS ---- */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--white);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+    }
+    .form-select:focus { border-color: var(--accent); }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .checkbox-row input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .checkbox-text { font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
+
+    /* ---- BUTTONS ---- */
+    .btn {
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,106,79,0.3); }
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+    .btn-block { width: 100%; justify-content: center; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ---- ONBOARDING ---- */
+    .onboarding-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+    .onboarding-hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .onboarding-hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 48px;
+      color: var(--ink);
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+    .onboarding-hero p { color: var(--ink-muted); font-size: 17px; }
+    .step-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 32px; }
+    .step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: all 0.3s; }
+    .step-dot.active { background: var(--accent); width: 28px; border-radius: 5px; }
+    .step-dot.done { background: var(--accent); opacity: 0.5; }
+    .section-title { font-family: 'Instrument Serif', serif; font-size: 22px; margin-bottom: 6px; }
+    .section-sub { color: var(--ink-muted); font-size: 14px; margin-bottom: 24px; }
+    .fixed-exp-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .fixed-exp-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .fixed-exp-row .fe-name { flex: 1; font-weight: 500; }
+    .fixed-exp-row .fe-amount { font-family: 'Instrument Serif', serif; color: var(--warn); }
+    .remove-btn { background: none; border: none; cursor: pointer; color: var(--ink-faint); font-size: 18px; padding: 0 4px; }
+    .remove-btn:hover { color: var(--warn); }
+    .add-row { display: grid; grid-template-columns: 1fr 120px 140px auto; gap: 8px; align-items: end; }
+
+    /* ---- INSIGHTS ---- */
+    .insight-card {
+      display: flex; gap: 14px;
+      padding: 16px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .insight-icon { font-size: 22px; flex-shrink: 0; }
+    .insight-text { font-size: 14px; line-height: 1.5; }
+    .profile-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* ---- TOAST ---- */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--ink);
+      color: white;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 999;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ---- EMPTY STATE ---- */
+    .empty { text-align: center; padding: 40px 20px; color: var(--ink-muted); }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty p { font-size: 15px; }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 768px) {
+      .main { padding: 24px 16px; }
+      .header { padding: 0 16px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .add-row { grid-template-columns: 1fr 1fr; }
+      .onboarding-hero h1 { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect, useCallback } = React;
+
+// ============================================================
+// MOCK DATA ENGINE (replaces real API for demo)
+// ============================================================
+
+const CATEGORIES = ["alimentation", "transport", "shopping", "loisirs", "autres"];
+const CAT_ICONS = {
+  alimentation: "🍽️", transport: "🚗", shopping: "🛍️",
+  loisirs: "🎉", autres: "📦"
+};
+const CAT_COLORS = {
+  alimentation: "green", transport: "blue", shopping: "gold",
+  loisirs: "#9b5de5", autres: "red"
+};
+
+const DEFAULT_WEIGHTS = {
+  alimentation: 0.35, transport: 0.15, shopping: 0.20,
+  loisirs: 0.15, autres: 0.15
+};
+
+let mockDB = { user: null, goal: null, plan: null, transactions: [], profile: null };
+
+function generateBudget(salary, fixedTotal, savingsTarget) {
+  const spendable = Math.max(0, salary - fixedTotal - savingsTarget);
+  const allocations = {};
+  CATEGORIES.forEach(c => allocations[c] = Math.round(spendable * DEFAULT_WEIGHTS[c]));
+  return allocations;
+}
+
+function recalcBudget(allocations, spent) {
+  const newAlloc = { ...allocations };
+  CATEGORIES.forEach(cat => {
+    const s = spent[cat] || 0;
+    const a = newAlloc[cat] || 0;
+    if (s > a) {
+      const overage = s - a;
+      newAlloc[cat] = s;
+      const others = CATEGORIES.filter(c => c !== cat && newAlloc[c] > 0);
+      const totalOther = others.reduce((acc, c) => acc + newAlloc[c], 0);
+      if (totalOther > 0) {
+        others.forEach(oc => {
+          const ratio = newAlloc[oc] / totalOther;
+          newAlloc[oc] = Math.max(0, Math.round(newAlloc[oc] - overage * ratio));
+        });
+      }
+    }
+  });
+  return newAlloc;
+}
+
+const BRAND_KEYWORDS = ["zara","h&m","mango","primark","sephora","fnac","ikea","decathlon",
+  "carrefour","leclerc","monoprix","auchan","lidl","aldi","mcdonald","mcdo","burger king",
+  "kfc","pizza hut","domino","starbucks","café","netflix","spotify","amazon","uber","pizza",
+  "restaurant","boulangerie","glovo","deliveroo","sushi"];
+const FOODIE_KW = ["restaurant","café","pizza","sushi","burger","mcdo","kfc","starbucks",
+  "boulangerie","deliveroo","glovo","uber eats","food"];
+
+function buildProfile(transactions, salary) {
+  const catTotals = {};
+  transactions.forEach(t => catTotals[t.category] = (catTotals[t.category]||0) + t.amount);
+  const brandCount = {};
+  transactions.forEach(t => {
+    const d = t.description.toLowerCase();
+    BRAND_KEYWORDS.forEach(b => { if (d.includes(b)) brandCount[b] = (brandCount[b]||0) + 1; });
+  });
+  const topBrands = Object.entries(brandCount).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([b])=>b);
+
+  let foddieScore = 0, shopScore = 0;
+  transactions.forEach(t => {
+    const d = t.description.toLowerCase();
+    FOODIE_KW.forEach(kw => { if (d.includes(kw)) foddieScore++; });
+    ["zara","h&m","mango","shopping","sephora"].forEach(kw => { if (d.includes(kw)) shopScore++; });
+  });
+
+  let profileType = "balanced";
+  const totalSpent = Object.values(catTotals).reduce((a,b)=>a+b,0);
+  const savings = salary - totalSpent;
+  if (savings/salary >= 0.2) profileType = "saver";
+  else if (foddieScore >= 3) profileType = "foodie";
+  else if (shopScore >= 2) profileType = "shopper";
+  else if ((catTotals.loisirs||0) > (catTotals.alimentation||0)) profileType = "lifestyle";
+
+  const topCats = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c])=>c);
+
+  const insights = [];
+  const restoCount = transactions.filter(t => FOODIE_KW.some(kw => t.description.toLowerCase().includes(kw))).length;
+  if (restoCount >= 3) insights.push(`Cet utilisateur va au restaurant ou commande ${restoCount} fois ce mois`);
+  topBrands.slice(0,2).forEach(b => {
+    const count = brandCount[b];
+    insights.push(`Dépense régulièrement chez « ${b.charAt(0).toUpperCase()+b.slice(1)} » (${count}x)`);
+  });
+  if (topCats[0]) insights.push(`Sa principale dépense est « ${topCats[0]} » avec ${Math.round(catTotals[topCats[0]])} €`);
+
+  const tags = [`Profil: ${profileType}`];
+  topCats.slice(0,2).forEach(c => tags.push(`Gros budget ${c}`));
+  if (topBrands[0]) tags.push(`Fidèle à ${topBrands[0].charAt(0).toUpperCase()+topBrands[0].slice(1)}`);
+
+  return { profileType, topBrands, topCategories: topCats, behavioralTags: tags, insightsText: insights };
+}
+
+const API = {
+  onboard(data) {
+    const fixedTotal = data.fixedExpenses.reduce((s,f)=>s+f.amount,0);
+    const monthlySavings = data.goal.targetAmount / data.goal.durationMonths;
+    const allocations = generateBudget(data.salary, fixedTotal, monthlySavings);
+    mockDB.user = { id:1, name:data.name, email:data.email, salary:data.salary, marketingConsent:data.marketingConsent };
+    mockDB.goal = { ...data.goal, id:1, userId:1, currentSavings:0 };
+    mockDB.plan = { id:1, userId:1, month:new Date().toISOString().slice(0,7), totalBudget:data.salary-fixedTotal, savingsTarget:monthlySavings, allocations, spent:{} };
+    mockDB.profile = buildProfile([], data.salary);
+    return { ...mockDB.user };
+  },
+  addTransaction(txn) {
+    const t = { ...txn, id: mockDB.transactions.length+1, createdAt: new Date().toISOString() };
+    mockDB.transactions.push(t);
+    const spent = { ...mockDB.plan.spent };
+    spent[txn.category] = (spent[txn.category]||0) + txn.amount;
+    mockDB.plan.allocations = recalcBudget(mockDB.plan.allocations, spent);
+    mockDB.plan.spent = spent;
+    mockDB.profile = buildProfile(mockDB.transactions, mockDB.user.salary);
+    return t;
+  },
+  getDashboard() {
+    const { user, plan, goal, transactions } = mockDB;
+    const spent = plan.spent || {};
+    const totalSpent = Object.values(spent).reduce((a,b)=>a+b,0);
+    const remaining = Math.max(0, plan.totalBudget - plan.savingsTarget - totalSpent);
+    const actualSavings = Math.max(0, user.salary - totalSpent);
+    const monthlyTarget = goal.targetAmount / goal.durationMonths;
+    const goalProgress = Math.min(100, (actualSavings/monthlyTarget)*100);
+    const topCat = Object.keys(spent).length ? Object.entries(spent).sort((a,b)=>b[1]-a[1])[0][0] : "N/A";
+    return {
+      user, budget:plan, goalProgress:Math.round(goalProgress*10)/10,
+      remainingBudget:Math.round(remaining*100)/100,
+      topSpendingCategory:topCat,
+      recentTransactions:[...transactions].reverse().slice(0,5)
+    };
+  },
+  getInsights() {
+    const { plan, transactions } = mockDB;
+    const catTotals = {};
+    transactions.forEach(t => catTotals[t.category] = (catTotals[t.category]||0) + t.amount);
+    const overBudget = CATEGORIES.filter(c => (catTotals[c]||0) > (plan.allocations[c]||0));
+    const descCount = {};
+    transactions.forEach(t => { const d = t.description.toLowerCase(); descCount[d]=(descCount[d]||0)+1; });
+    const catCount = {};
+    transactions.forEach(t => { catCount[t.category]=(catCount[t.category]||0)+1; });
+    const patterns = [];
+    Object.entries(descCount).forEach(([d,c]) => { if(c>=2) patterns.push(`Vous avez dépensé chez « ${d} » ${c} fois ce mois`); });
+    if (Object.keys(catCount).length) { const top=Object.entries(catCount).sort((a,b)=>b[1]-a[1])[0]; patterns.push(`Catégorie la plus fréquente : « ${top[0]} » (${top[1]} transactions)`); }
+    const recs = overBudget.length
+      ? overBudget.map(c => `Réduisez votre budget « ${c} » de ${Math.round((catTotals[c]||0)-(plan.allocations[c]||0))} €`)
+      : ["Excellent ! Vous respectez tous vos budgets ce mois-ci. 🎉"];
+    return { categoryTotals:catTotals, overBudgetCategories:overBudget, patterns, recommendations:recs };
+  },
+  getProfile() { return mockDB.profile; },
+};
+
+// ============================================================
+// AUTHENTICATION SYSTEM
+// ============================================================
+
+let currentUser = JSON.parse(localStorage.getItem('spendmind_user')) || null;
+let allUsersData = JSON.parse(localStorage.getItem('spendmind_users')) || [
+  { id: 1, name: 'Alice Dupont', email: 'alice@example.fr', salary: 2500, role: 'user', transactions: [], profile: null, plan: null },
+  { id: 2, name: 'Bob Martin', email: 'bob@example.fr', salary: 3200, role: 'user', transactions: [], profile: null, plan: null },
+  { id: 3, name: 'Admin User', email: 'admin@spendmind.fr', salary: 0, role: 'admin', transactions: [], profile: null, plan: null }
+];
+
+const AUTH = {
+  login(email, password, role) {
+    if (role === 'admin' && email === 'admin@spendmind.fr' && password === 'admin123') {
+      currentUser = { id: 3, name: 'Admin User', email: 'admin@spendmind.fr', role: 'admin' };
+      localStorage.setItem('spendmind_user', JSON.stringify(currentUser));
+      return { success: true, user: currentUser };
+    }
+    const user = allUsersData.find(u => u.email === email && u.role === 'user');
+    if (user && password === 'password') {
+      currentUser = { id: user.id, name: user.name, email: user.email, role: 'user' };
+      localStorage.setItem('spendmind_user', JSON.stringify(currentUser));
+      return { success: true, user: currentUser };
+    }
+    return { success: false, message: 'Email ou mot de passe invalide' };
+  },
+  logout() {
+    currentUser = null;
+    localStorage.removeItem('spendmind_user');
+  },
+  getCurrentUser() { return currentUser; },
+  getAllUsers() { return allUsersData; },
+  saveUser(userData) {
+    const idx = allUsersData.findIndex(u => u.id === userData.id);
+    if (idx >= 0) allUsersData[idx] = userData;
+    else allUsersData.push(userData);
+    localStorage.setItem('spendmind_users', JSON.stringify(allUsersData));
+  }
+};
+
+// ============================================================
+// COMPONENTS
+// ============================================================
+
+function Toast({ message, onDone }) {
+  useEffect(() => { const t = setTimeout(onDone, 3000); return ()=>clearTimeout(t); }, []);
+  return React.createElement('div', { className:'toast' }, message);
+}
+
+function ProgressBar({ value, max, color='green', label, sublabel }) {
+  const pct = Math.min(100, (value/max)*100);
+  return React.createElement('div', { className:'progress-wrap' },
+    React.createElement('div', { className:'progress-label' },
+      React.createElement('span', null, label),
+      React.createElement('span', null, sublabel || `${Math.round(pct)}%`)
+    ),
+    React.createElement('div', { className:'progress-track' },
+      React.createElement('div', {
+        className:`progress-fill ${color}`,
+        style:{ width:`${pct}%` }
+      })
+    )
+  );
+}
+
+function CategoryBreakdown({ allocations, spent }) {
+  return React.createElement('div', null,
+    CATEGORIES.map(cat => {
+      const alloc = allocations[cat] || 0;
+      const s = spent[cat] || 0;
+      const pct = alloc > 0 ? Math.min(100, (s/alloc)*100) : 0;
+      const over = s > alloc;
+      return React.createElement('div', { key:cat, className:'cat-row' },
+        React.createElement('div', { className:'cat-header' },
+          React.createElement('span', { className:'cat-name' }, `${CAT_ICONS[cat]} ${cat}`),
+          React.createElement('span', { className: over ? 'cat-amounts cat-over' : 'cat-amounts' },
+            `${Math.round(s)} / ${Math.round(alloc)} €`
+          )
+        ),
+        React.createElement(ProgressBar, {
+          value:s, max:alloc||1,
+          color: over ? 'red' : pct > 75 ? 'gold' : 'green'
+        })
+      );
+    })
+  );
+}
+
+// ============================================================
+// LOGIN PAGE
+// ============================================================
+
+function LoginPage({ onLogin }) {
+  const [email, setEmail] = useState('alice@example.fr');
+  const [password, setPassword] = useState('password');
+  const [role, setRole] = useState('user');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const submit = () => {
+    setError(null);
+    setLoading(true);
+    setTimeout(() => {
+      const result = AUTH.login(email, password, role);
+      if (result.success) {
+        onLogin(result.user);
+      } else {
+        setError(result.message);
+      }
+      setLoading(false);
+    }, 600);
+  };
+
+  return React.createElement('div', { className:'onboarding-wrap' },
+    React.createElement('div', { className:'onboarding-hero' },
+      React.createElement('div', { style:{fontSize:48,marginBottom:8} }, '🔐'),
+      React.createElement('h1', null, 'Spend', React.createElement('span', { style:{color:'var(--accent)'} }, 'Mind')),
+      React.createElement('p', null, 'Connexion - Agence 3SG')
+    ),
+    React.createElement('div', { className:'card' },
+      React.createElement('h2', { className:'section-title' }, 'Se connecter 👤'),
+      React.createElement('p', { className:'section-sub' }, 'Choisissez votre rôle et connectez-vous'),
+
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Rôle'),
+        React.createElement('div', { style:{display:'flex',gap:12,marginBottom:20} },
+          React.createElement('button', {
+            className:`btn ${role==='user'?'btn-primary':'btn-secondary'}`,
+            onClick:()=>setRole('user'),
+            style:{flex:1}
+          }, '👤 Utilisateur'),
+          React.createElement('button', {
+            className:`btn ${role==='admin'?'btn-primary':'btn-secondary'}`,
+            onClick:()=>setRole('admin'),
+            style:{flex:1}
+          }, '👨‍💼 Admin')
+        )
+      ),
+
+      role === 'user' && React.createElement('div', { style:{background:'var(--accent-light)',padding:'12px 16px',borderRadius:'var(--radius-sm)',marginBottom:20,fontSize:13,color:'var(--accent-dark)'} },
+        '💡 Compte de test : alice@example.fr / Mot de passe : password'
+      ),
+
+      role === 'admin' && React.createElement('div', { style:{background:'var(--gold-light)',padding:'12px 16px',borderRadius:'var(--radius-sm)',marginBottom:20,fontSize:13,color:'#8a6d00'} },
+        '💡 Admin : admin@spendmind.fr / Mot de passe : admin123'
+      ),
+
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Email'),
+        React.createElement('input', { className:'form-input', type:'email', placeholder:'Votre email', value:email, onChange:e=>setEmail(e.target.value) })
+      ),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Mot de passe'),
+        React.createElement('input', { className:'form-input', type:'password', placeholder:'Mot de passe', value:password, onChange:e=>setPassword(e.target.value) })
+      ),
+
+      error && React.createElement('div', { style:{background:'var(--warn-light)',padding:'12px 16px',borderRadius:'var(--radius-sm)',marginBottom:16,color:'var(--warn)',fontSize:14} }, `❌ ${error}`),
+
+      React.createElement('button', {
+        className:'btn btn-primary btn-block',
+        disabled:loading,
+        onClick:submit
+      }, loading ? '⏳ Connexion…' : '🔓 Se connecter')
+    )
+  );
+}
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+
+function Onboarding({ onComplete }) {
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({
+    name:'', email:'', salary:'', marketingConsent:false,
+    fixedExpenses:[], goal:{ name:'', targetAmount:'', durationMonths:'' },
+    newFE:{ name:'', amount:'', category:'transport' }
+  });
+  const [toast, setToast] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const set = (k,v) => setForm(f => ({ ...f, [k]:v }));
+  const setGoal = (k,v) => setForm(f => ({ ...f, goal:{ ...f.goal, [k]:v } }));
+  const setNFE = (k,v) => setForm(f => ({ ...f, newFE:{ ...f.newFE, [k]:v } }));
+
+  const addFE = () => {
+    const { name, amount, category } = form.newFE;
+    if (!name || !amount) return;
+    setForm(f => ({
+      ...f,
+      fixedExpenses:[...f.fixedExpenses, { name, amount:parseFloat(amount), category }],
+      newFE:{ name:'', amount:'', category:'transport' }
+    }));
+  };
+
+  const removeFE = (i) => setForm(f => ({ ...f, fixedExpenses:f.fixedExpenses.filter((_,j)=>j!==i) }));
+
+  const submit = () => {
+    setLoading(true);
+    setTimeout(() => {
+      try {
+        const user = API.onboard({
+          name:form.name, email:form.email, salary:parseFloat(form.salary),
+          marketingConsent:form.marketingConsent,
+          fixedExpenses:form.fixedExpenses,
+          goal:{ name:form.goal.name, targetAmount:parseFloat(form.goal.targetAmount), durationMonths:parseInt(form.goal.durationMonths) }
+        });
+        onComplete(user);
+      } catch(e) { setToast("Erreur lors de l'inscription"); }
+      setLoading(false);
+    }, 800);
+  };
+
+  const steps = [
+    // Step 0 - Identity
+    () => React.createElement('div', null,
+      React.createElement('h2', { className:'section-title' }, 'Bienvenue 👋'),
+      React.createElement('p', { className:'section-sub' }, 'Commençons par vous connaître'),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Votre prénom'),
+        React.createElement('input', { className:'form-input', placeholder:'Jean-Pierre', value:form.name, onChange:e=>set('name',e.target.value) })
+      ),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Email'),
+        React.createElement('input', { className:'form-input', type:'email', placeholder:'vous@email.com', value:form.email, onChange:e=>set('email',e.target.value) })
+      ),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Salaire mensuel net (€)'),
+        React.createElement('input', { className:'form-input', type:'number', placeholder:'2500', value:form.salary, onChange:e=>set('salary',e.target.value) })
+      ),
+      React.createElement('button', {
+        className:'btn btn-primary btn-block',
+        onClick:()=>{ if(form.name&&form.email&&form.salary) setStep(1); else setToast('Remplissez tous les champs'); }
+      }, 'Continuer →')
+    ),
+    // Step 1 - Fixed expenses
+    () => React.createElement('div', null,
+      React.createElement('h2', { className:'section-title' }, 'Dépenses fixes 🏠'),
+      React.createElement('p', { className:'section-sub' }, 'Loyer, abonnements, remboursements… Entrez le nom et le montant moyen (optionnel)'),
+      form.fixedExpenses.length > 0 && React.createElement('div', { className:'fixed-exp-list' },
+        form.fixedExpenses.map((fe,i) =>
+          React.createElement('div', { key:i, className:'fixed-exp-row' },
+            React.createElement('span', { className:'fe-name' }, `${fe.name}`),
+            React.createElement('span', { className:'fe-amount' }, `${fe.amount} € / mois`),
+            React.createElement('button', { className:'remove-btn', onClick:()=>removeFE(i), title:'Supprimer cette dépense' }, '🗑️')
+          )
+        )
+      ),
+      React.createElement('div', { style:{marginTop:form.fixedExpenses.length>0?16:0,padding:'16px',background:'var(--surface)',borderRadius:'var(--radius-sm)',border:'1px solid var(--border)'} },
+        React.createElement('p', { style:{fontSize:13,fontWeight:600,marginBottom:12,color:'var(--ink-muted)',textTransform:'uppercase',letterSpacing:'0.5px'} }, '➕ Ajouter une dépense fixe'),
+        React.createElement('div', { className:'form-group' },
+          React.createElement('label', { className:'form-label' }, 'Nom de la dépense'),
+          React.createElement('input', { className:'form-input', placeholder:'Loyer, Assurance, Abonnement Netflix…', value:form.newFE.name, onChange:e=>setNFE('name',e.target.value) })
+        ),
+        React.createElement('div', { className:'grid-2' },
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', { className:'form-label' }, 'Montant (€/mois)'),
+            React.createElement('input', { className:'form-input', type:'number', step:'0.01', placeholder:'500', value:form.newFE.amount, onChange:e=>setNFE('amount',e.target.value) })
+          ),
+          React.createElement('div', { className:'form-group' },
+            React.createElement('label', { className:'form-label' }, 'Catégorie'),
+            React.createElement('select', { className:'form-select', value:form.newFE.category, onChange:e=>setNFE('category',e.target.value) },
+              CATEGORIES.map(c => React.createElement('option', { key:c, value:c }, `${CAT_ICONS[c]} ${c}`))
+            )
+          )
+        ),
+        React.createElement('button', { className:'btn btn-primary btn-sm', onClick:addFE, disabled:!form.newFE.name||!form.newFE.amount }, '✓ Ajouter cette dépense')
+      ),
+      React.createElement('div', { style:{marginTop:24,display:'flex',gap:12} },
+        React.createElement('button', { className:'btn btn-secondary', onClick:()=>setStep(0) }, '← Retour'),
+        React.createElement('button', { className:'btn btn-primary', onClick:()=>setStep(2) }, 'Continuer →')
+      )
+    ),
+    // Step 2 - Goal
+    () => React.createElement('div', null,
+      React.createElement('h2', { className:'section-title' }, 'Votre objectif 🎯'),
+      React.createElement('p', { className:'section-sub' }, 'Ce vers quoi vous épargnez'),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Nom de l\'objectif'),
+        React.createElement('input', { className:'form-input', placeholder:'Voyage au Japon, Voiture, Urgences…', value:form.goal.name, onChange:e=>setGoal('name',e.target.value) })
+      ),
+      React.createElement('div', { className:'grid-2' },
+        React.createElement('div', { className:'form-group' },
+          React.createElement('label', { className:'form-label' }, 'Montant cible (€)'),
+          React.createElement('input', { className:'form-input', type:'number', placeholder:'5000', value:form.goal.targetAmount, onChange:e=>setGoal('targetAmount',e.target.value) })
+        ),
+        React.createElement('div', { className:'form-group' },
+          React.createElement('label', { className:'form-label' }, 'Durée (mois)'),
+          React.createElement('input', { className:'form-input', type:'number', placeholder:'12', value:form.goal.durationMonths, onChange:e=>setGoal('durationMonths',e.target.value) })
+        )
+      ),
+      form.goal.targetAmount && form.goal.durationMonths &&
+        React.createElement('div', { style:{background:'var(--accent-light)',padding:'12px 16px',borderRadius:'var(--radius-sm)',marginBottom:20,fontSize:14,color:'var(--accent-dark)'} },
+          `💡 Vous devrez économiser ${Math.round(form.goal.targetAmount/form.goal.durationMonths)} € / mois`
+        ),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'checkbox-row' },
+          React.createElement('input', { type:'checkbox', checked:form.marketingConsent, onChange:e=>set('marketingConsent',e.target.checked) }),
+          React.createElement('span', { className:'checkbox-text' }, 'J\'accepte que mes habitudes de consommation anonymisées soient utilisées pour améliorer les recommandations de SpendMind.')
+        )
+      ),
+      React.createElement('div', { style:{display:'flex',gap:12} },
+        React.createElement('button', { className:'btn btn-secondary', onClick:()=>setStep(1) }, '← Retour'),
+        React.createElement('button', {
+          className:'btn btn-primary',
+          disabled:loading||!form.goal.name||!form.goal.targetAmount||!form.goal.durationMonths,
+          onClick:submit
+        }, loading ? '⏳ Création…' : '🚀 Créer mon budget')
+      )
+    )
+  ];
+
+  return React.createElement('div', { className:'onboarding-wrap' },
+    React.createElement('div', { className:'onboarding-hero' },
+      React.createElement('div', { style:{fontSize:48,marginBottom:8} }, '💰'),
+      React.createElement('h1', null, 'Spend', React.createElement('span', { style:{color:'var(--accent)'} }, 'Mind')),
+      React.createElement('p', null, 'Votre budget intelligent, adapté à votre vie')
+    ),
+    React.createElement('div', { className:'step-indicator' },
+      [0,1,2].map(i =>
+        React.createElement('div', {
+          key:i,
+          className:`step-dot ${i===step?'active':i<step?'done':''}`
+        })
+      )
+    ),
+    React.createElement('div', { className:'card' }, steps[step]()),
+    toast && React.createElement(Toast, { message:toast, onDone:()=>setToast(null) })
+  );
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+
+function Dashboard({ userId }) {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    const d = API.getDashboard();
+    setData(d);
+  }, []);
+
+  if (!data) return React.createElement('div', { className:'empty' }, React.createElement('div', { className:'empty-icon' }, '⏳'));
+
+  const { user, budget, goalProgress, remainingBudget, topSpendingCategory, recentTransactions } = data;
+  const totalSpent = Object.values(budget.spent||{}).reduce((a,b)=>a+b,0);
+
+  return React.createElement('div', null,
+    React.createElement('div', { style:{marginBottom:28} },
+      React.createElement('h1', { style:{fontFamily:"'Instrument Serif',serif",fontSize:32,letterSpacing:-0.5,marginBottom:4} },
+        `Bonjour, ${user.name} 👋`
+      ),
+      React.createElement('p', { style:{color:'var(--ink-muted)'} }, `Budget de ${new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}`)
+    ),
+    React.createElement('div', { className:'grid-3', style:{marginBottom:20} },
+      React.createElement('div', { className:'stat-card green' },
+        React.createElement('div', { className:'stat-label' }, 'Restant à dépenser'),
+        React.createElement('div', { className:'stat-value' }, `${remainingBudget} €`),
+        React.createElement('div', { className:'stat-sub' }, 'après objectif')
+      ),
+      React.createElement('div', { className:'stat-card gold' },
+        React.createElement('div', { className:'stat-label' }, 'Dépensé ce mois'),
+        React.createElement('div', { className:'stat-value' }, `${Math.round(totalSpent)} €`),
+        React.createElement('div', { className:'stat-sub' }, `sur ${Math.round(budget.totalBudget - budget.savingsTarget)} € disponibles`)
+      ),
+      React.createElement('div', { className:'stat-card blue' },
+        React.createElement('div', { className:'stat-label' }, 'Top catégorie'),
+        React.createElement('div', { className:'stat-value', style:{fontSize:28} }, `${CAT_ICONS[topSpendingCategory]||'📊'} ${topSpendingCategory}`),
+        React.createElement('div', { className:'stat-sub' }, 'la plus dépensée')
+      )
+    ),
+    React.createElement('div', { className:'grid-2', style:{marginBottom:20} },
+      React.createElement('div', { className:'card' },
+        React.createElement('h3', { className:'card-title' }, '🎯 Objectif épargne'),
+        React.createElement(ProgressBar, {
+          value:goalProgress, max:100,
+          color: goalProgress >= 75 ? 'green' : goalProgress >= 40 ? 'gold' : 'red',
+          label:`Progression ce mois`,
+          sublabel:`${goalProgress}%`
+        }),
+        React.createElement('div', { style:{marginTop:12,fontSize:14,color:'var(--ink-muted)'} },
+          `Cible mensuelle : ${Math.round(budget.savingsTarget)} €`
+        )
+      ),
+      React.createElement('div', { className:'card' },
+        React.createElement('h3', { className:'card-title' }, '📊 Budget par catégorie'),
+        React.createElement(CategoryBreakdown, { allocations:budget.allocations, spent:budget.spent||{} })
+      )
+    ),
+    React.createElement('div', { className:'card' },
+      React.createElement('h3', { className:'card-title' }, '🕐 Transactions récentes'),
+      recentTransactions.length === 0
+        ? React.createElement('div', { className:'empty' },
+            React.createElement('div', { className:'empty-icon' }, '💸'),
+            React.createElement('p', null, 'Aucune transaction. Ajoutez votre première dépense !')
+          )
+        : recentTransactions.map((t,i) =>
+            React.createElement('div', { key:i, className:'txn-item' },
+              React.createElement('div', { className:'txn-icon', style:{background:`var(--surface-alt)`} }, CAT_ICONS[t.category]||'💳'),
+              React.createElement('div', { className:'txn-info' },
+                React.createElement('div', { className:'txn-desc' }, t.description),
+                React.createElement('div', { className:'txn-cat' }, t.category)
+              ),
+              React.createElement('div', { className:'txn-amount' }, `-${t.amount} €`)
+            )
+          )
+    )
+  );
+}
+
+// ============================================================
+// ADD EXPENSE
+// ============================================================
+
+function AddExpense({ onAdded }) {
+  const [form, setForm] = useState({ amount:'', category:'alimentation', description:'' });
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const set = (k,v) => setForm(f => ({ ...f, [k]:v }));
+
+  const submit = () => {
+    if (!form.amount || !form.description) { setToast('Remplissez tous les champs'); return; }
+    setLoading(true);
+    setTimeout(() => {
+      API.addTransaction({ amount:parseFloat(form.amount), category:form.category, description:form.description });
+      setToast('✅ Dépense ajoutée !');
+      setForm({ amount:'', category:'alimentation', description:'' });
+      setLoading(false);
+      if (onAdded) onAdded();
+    }, 400);
+  };
+
+  const deleteTransaction = (i) => {
+    mockDB.transactions.splice(i, 1);
+    const spent = {};
+    mockDB.transactions.forEach(t => spent[t.category] = (spent[t.category]||0) + t.amount);
+    mockDB.plan.spent = spent;
+    mockDB.plan.allocations = recalcBudget({ ...mockDB.plan.allocations }, spent);
+    mockDB.profile = buildProfile(mockDB.transactions, mockDB.user.salary);
+    setToast('🗑️ Dépense supprimée');
+    if (onAdded) onAdded();
+  };
+
+  const budget = mockDB.plan;
+  const remaining = budget ? (budget.allocations[form.category]||0) - (budget.spent[form.category]||0) : null;
+
+  return React.createElement('div', { style:{maxWidth:560,margin:'0 auto'} },
+    React.createElement('h1', { style:{fontFamily:"'Instrument Serif',serif",fontSize:32,marginBottom:8} }, '➕ Ajouter une dépense'),
+    React.createElement('p', { style:{color:'var(--ink-muted)',marginBottom:32} }, 'Enregistrez une dépense pour mettre à jour votre budget'),
+    React.createElement('div', { className:'card' },
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Montant (€)'),
+        React.createElement('input', { className:'form-input', type:'number', step:'0.01', placeholder:'0.00', value:form.amount, onChange:e=>set('amount',e.target.value), style:{fontSize:32,fontFamily:"'Instrument Serif',serif",padding:'16px'} })
+      ),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Catégorie'),
+        React.createElement('select', { className:'form-select', value:form.category, onChange:e=>set('category',e.target.value) },
+          CATEGORIES.map(c => React.createElement('option', { key:c, value:c }, `${CAT_ICONS[c]} ${c}`))
+        )
+      ),
+      remaining !== null && React.createElement('div', { style:{
+        background: remaining > 0 ? 'var(--accent-light)' : 'var(--warn-light)',
+        padding:'10px 14px', borderRadius:'var(--radius-sm)', marginBottom:18, fontSize:14,
+        color: remaining > 0 ? 'var(--accent-dark)' : 'var(--warn)'
+      }},
+        remaining > 0
+          ? `✅ Il vous reste ${Math.round(remaining)} € dans ce budget`
+          : `⚠️ Budget dépassé de ${Math.abs(Math.round(remaining))} € dans cette catégorie`
+      ),
+      React.createElement('div', { className:'form-group' },
+        React.createElement('label', { className:'form-label' }, 'Description'),
+        React.createElement('input', {
+          className:'form-input',
+          placeholder:'ex: Zara, Pizza Hut, Carrefour, Netflix…',
+          value:form.description,
+          onChange:e=>set('description',e.target.value)
+        })
+      ),
+      React.createElement('p', { style:{fontSize:12,color:'var(--ink-faint)',marginBottom:16} },
+        '💡 La description est analysée pour détecter vos habitudes de consommation'
+      ),
+      React.createElement('button', { className:'btn btn-primary btn-block', disabled:loading, onClick:submit },
+        loading ? '⏳ Enregistrement…' : '💸 Enregistrer la dépense'
+      )
+    ),
+
+    mockDB.transactions && mockDB.transactions.length > 0 && React.createElement('div', { className:'card', style:{marginTop:28} },
+      React.createElement('h3', { className:'card-title' }, '🕐 Vos dépenses récentes'),
+      React.createElement('div', null,
+        [...mockDB.transactions].reverse().slice(0,10).map((t,i) =>
+          React.createElement('div', { key:i, className:'txn-item', style:{justifyContent:'space-between'} },
+            React.createElement('div', { style:{display:'flex',alignItems:'center',gap:14,flex:1} },
+              React.createElement('div', { className:'txn-icon', style:{background:'var(--surface-alt)'} }, CAT_ICONS[t.category]||'💳'),
+              React.createElement('div', { className:'txn-info' },
+                React.createElement('div', { className:'txn-desc' }, t.description),
+                React.createElement('div', { className:'txn-cat' }, t.category)
+              )
+            ),
+            React.createElement('div', { style:{display:'flex',alignItems:'center',gap:12} },
+              React.createElement('div', { className:'txn-amount' }, `-${t.amount} €`),
+              React.createElement('button', { 
+                style:{background:'none',border:'none',cursor:'pointer',fontSize:18,color:'var(--ink-faint)',padding:'4px 8px'},
+                onClick:()=>deleteTransaction(mockDB.transactions.indexOf(t)),
+                title:'Supprimer cette dépense'
+              }, '🗑️')
+            )
+          )
+        )
+      )
+    ),
+
+    toast && React.createElement(Toast, { message:toast, onDone:()=>setToast(null) })
+  );
+}
+
+// ============================================================
+// INSIGHTS
+// ============================================================
+
+function Insights() {
+  const [insights, setInsights] = useState(null);
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    setInsights(API.getInsights());
+    setProfile(API.getProfile());
+  }, []);
+
+  if (!insights) return null;
+
+  const profileIcons = { foodie:'🍕', shopper:'🛍️', saver:'💰', lifestyle:'🎉', balanced:'⚖️' };
+  const profileColors = { foodie:'var(--warn)', shopper:'#9b5de5', saver:'var(--accent)', lifestyle:'var(--gold)', balanced:'#4361ee' };
+
+  return React.createElement('div', null,
+    React.createElement('h1', { style:{fontFamily:"'Instrument Serif',serif",fontSize:32,marginBottom:8} }, '🧠 Insights & Profil'),
+    React.createElement('p', { style:{color:'var(--ink-muted)',marginBottom:32} }, 'Vos habitudes de consommation analysées'),
+
+    profile && React.createElement('div', { className:'card', style:{marginBottom:20} },
+      React.createElement('h3', { className:'card-title' }, '👤 Votre profil comportemental'),
+      React.createElement('div', { className:'profile-type-badge', style:{background:`${profileColors[profile.profileType]}22`,color:profileColors[profile.profileType]} },
+        `${profileIcons[profile.profileType]||'⭐'} Profil ${profile.profileType.charAt(0).toUpperCase()+profile.profileType.slice(1)}`
+      ),
+      React.createElement('div', { style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20} },
+        profile.behavioralTags.map((tag,i) =>
+          React.createElement('span', { key:i, className:'badge badge-green' }, tag)
+        )
+      ),
+      profile.insightsText.length > 0
+        ? profile.insightsText.map((txt,i) =>
+            React.createElement('div', { key:i, className:'insight-card' },
+              React.createElement('div', { className:'insight-icon' }, '💡'),
+              React.createElement('div', { className:'insight-text' }, txt)
+            )
+          )
+        : React.createElement('div', { className:'empty' },
+            React.createElement('p', null, 'Ajoutez des dépenses pour générer votre profil')
+          ),
+      profile.topBrands.length > 0 && React.createElement('div', { style:{marginTop:16} },
+        React.createElement('div', { className:'form-label', style:{marginBottom:8} }, 'Marques préférées'),
+        React.createElement('div', { style:{display:'flex',gap:8,flexWrap:'wrap'} },
+          profile.topBrands.map((b,i) =>
+            React.createElement('span', { key:i, className:'badge badge-gold' }, `🏷️ ${b.charAt(0).toUpperCase()+b.slice(1)}`)
+          )
+        )
+      )
+    ),
+
+    React.createElement('div', { className:'grid-2' },
+      React.createElement('div', { className:'card' },
+        React.createElement('h3', { className:'card-title' }, '📊 Dépenses par catégorie'),
+        Object.keys(insights.categoryTotals).length === 0
+          ? React.createElement('div', { className:'empty' }, React.createElement('p', null, 'Aucune transaction'))
+          : CATEGORIES.filter(c => insights.categoryTotals[c]).map(cat =>
+              React.createElement('div', { key:cat, className:'txn-item' },
+                React.createElement('div', { className:'txn-icon', style:{background:'var(--surface-alt)'} }, CAT_ICONS[cat]),
+                React.createElement('div', { className:'txn-info' },
+                  React.createElement('div', { className:'txn-desc' }, cat),
+                  insights.overBudgetCategories.includes(cat)
+                    ? React.createElement('span', { className:'badge badge-red' }, '⚠️ Dépassement')
+                    : React.createElement('span', { className:'badge badge-green' }, '✅ OK')
+                ),
+                React.createElement('div', { className:'txn-amount' }, `${Math.round(insights.categoryTotals[cat])} €`)
+              )
+            )
+      ),
+      React.createElement('div', { className:'card' },
+        React.createElement('h3', { className:'card-title' }, '💡 Recommandations'),
+        insights.recommendations.map((rec,i) =>
+          React.createElement('div', { key:i, className:'insight-card' },
+            React.createElement('div', { className:'insight-icon' }, i===0 && insights.overBudgetCategories.length===0 ? '🎉' : '⚡'),
+            React.createElement('div', { className:'insight-text' }, rec)
+          )
+        ),
+        insights.patterns.length > 0 && React.createElement('div', { style:{marginTop:16} },
+          React.createElement('h4', { style:{fontWeight:600,marginBottom:10,fontSize:14} }, 'Patterns détectés'),
+          insights.patterns.map((p,i) =>
+            React.createElement('div', { key:i, className:'insight-card' },
+              React.createElement('div', { className:'insight-icon' }, '🔍'),
+              React.createElement('div', { className:'insight-text' }, p)
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// DATA EXPORT FOR 3SG GROUP (MARKETING AGENCY)
+// ============================================================
+
+function DataExport3SG() {
+  const { user, transactions, profile } = mockDB;
+  
+  if (!user) {
+    return React.createElement('div', { className:'empty', style:{padding:60} },
+      React.createElement('div', { className:'empty-icon' }, '📊'),
+      React.createElement('p', null, 'Aucune donnée disponible. Complétez d\'abord votre profil.')
+    );
+  }
+
+  const catTotals = {};
+  const catCounts = {};
+  transactions.forEach(t => {
+    catTotals[t.category] = (catTotals[t.category]||0) + t.amount;
+    catCounts[t.category] = (catCounts[t.category]||0) + 1;
+  });
+
+  const totalSpent = Object.values(catTotals).reduce((a,b)=>a+b,0);
+  const avgTransaction = transactions.length > 0 ? totalSpent / transactions.length : 0;
+
+  const exportJSON = () => {
+    const data = {
+      exportDate: new Date().toISOString(),
+      metadata: {
+        description: 'Données anonymisées de consommation - SpendMind',
+        userId: user.id,
+        consentMarketing: user.marketingConsent
+      },
+      profile: {
+        type: profile?.profileType || 'N/A',
+        topCategories: profile?.topCategories || [],
+        topBrands: profile?.topBrands || [],
+        behavioralTags: profile?.behavioralTags || []
+      },
+      spending: {
+        totalTransactions: transactions.length,
+        totalSpent: Math.round(totalSpent * 100) / 100,
+        averageTransaction: Math.round(avgTransaction * 100) / 100,
+        categoryBreakdown: Object.entries(catTotals).map(([cat, amount]) => ({
+          category: cat,
+          total: Math.round(amount * 100) / 100,
+          count: catCounts[cat],
+          average: Math.round((amount / catCounts[cat]) * 100) / 100
+        }))
+      },
+      insights: profile?.insightsText || [],
+      monthlyData: {
+        salary: user.salary,
+        savingsRate: Math.round(((user.salary - totalSpent) / user.salary) * 100)
+      }
+    };
+    
+    const el = document.createElement('a');
+    el.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+    el.download = `spendmind-data-user${user.id}-${new Date().toISOString().slice(0,10)}.json`;
+    el.click();
+  };
+
+  const exportCSV = () => {
+    let csv = 'Date,Description,Catégorie,Montant (€)\n';
+    transactions.forEach(t => {
+      csv += `${new Date(t.createdAt).toLocaleDateString('fr-FR')},"${t.description}","${t.category}",${t.amount}\n`;
+    });
+    
+    const el = document.createElement('a');
+    el.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    el.download = `spendmind-transactions-user${user.id}-${new Date().toISOString().slice(0,10)}.csv`;
+    el.click();
+  };
+
+  return React.createElement('div', null,
+    React.createElement('h1', { style:{fontFamily:"'Instrument Serif',serif",fontSize:32,marginBottom:8} }, '📈 Données & Analytics'),
+    React.createElement('p', { style:{color:'var(--ink-muted)',marginBottom:32} }, 'Export de vos données de consommation pour analyse marketing'),
+
+    React.createElement('div', { className:'card', style:{marginBottom:20,borderLeft:'4px solid var(--accent)'} },
+      React.createElement('h3', { className:'card-title' }, '⚠️ Confidentialité & Consentement'),
+      React.createElement('p', { style:{fontSize:14,color:'var(--ink-muted)',lineHeight:1.6,marginBottom:12} },
+        user.marketingConsent 
+          ? '✅ Vous avez consenti au partage anonymisé de vos habitudes de consommation'
+          : '❌ Vous n\'avez pas consenti au partage de vos données'
+      ),
+      React.createElement('p', { style:{fontSize:13,color:'var(--ink-faint)',lineHeight:1.5} },
+        'Les données sont anonymisées (votre nom et email ne sont pas inclus dans les exports). 3SG groupe utilise ces insights pour améliorer ses recommandations marketing et offres personnalisées.'
+      )
+    ),
+
+    React.createElement('div', { className:'grid-2', style:{marginBottom:20} },
+      React.createElement('div', { className:'stat-card green' },
+        React.createElement('div', { className:'stat-label' }, 'Total dépensé'),
+        React.createElement('div', { className:'stat-value' }, `${Math.round(totalSpent)} €`),
+        React.createElement('div', { className:'stat-sub' }, `${transactions.length} transactions`)
+      ),
+      React.createElement('div', { className:'stat-card blue' },
+        React.createElement('div', { className:'stat-label' }, 'Ticket moyen'),
+        React.createElement('div', { className:'stat-value' }, `${Math.round(avgTransaction)} €`),
+        React.createElement('div', { className:'stat-sub' }, 'par transaction')
+      )
+    ),
+
+    React.createElement('div', { className:'card', style:{marginBottom:20} },
+      React.createElement('h3', { className:'card-title' }, '🎯 Profil Comportemental'),
+      profile && React.createElement('div', null,
+        React.createElement('div', { style:{marginBottom:16} },
+          React.createElement('div', { className:'form-label' }, 'Type de profil'),
+          React.createElement('div', { style:{padding:'12px 16px',background:'var(--surface)',borderRadius:'var(--radius-sm)',marginTop:6,fontWeight:600,textTransform:'capitalize'} },
+            profile.profileType
+          )
+        ),
+        profile.topCategories.length > 0 && React.createElement('div', { style:{marginBottom:16} },
+          React.createElement('div', { className:'form-label' }, 'Catégories principales'),
+          React.createElement('div', { style:{display:'flex',gap:8,flexWrap:'wrap',marginTop:6} },
+            profile.topCategories.map((cat,i) =>
+              React.createElement('span', { key:i, className:'badge badge-green', style:{textTransform:'capitalize'} }, `${CAT_ICONS[cat]} ${cat}`)
+            )
+          )
+        ),
+        profile.topBrands.length > 0 && React.createElement('div', null,
+          React.createElement('div', { className:'form-label' }, 'Marques préférées'),
+          React.createElement('div', { style:{display:'flex',gap:8,flexWrap:'wrap',marginTop:6} },
+            profile.topBrands.map((brand,i) =>
+              React.createElement('span', { key:i, className:'badge badge-gold' }, `${brand.charAt(0).toUpperCase()+brand.slice(1)}`)
+            )
+          )
+        )
+      )
+    ),
+
+    React.createElement('div', { className:'card', style:{marginBottom:20} },
+      React.createElement('h3', { className:'card-title' }, '📊 Répartition par catégorie'),
+      Object.entries(catTotals).map(([cat,amount]) =>
+        React.createElement('div', { key:cat, className:'cat-row' },
+          React.createElement('div', { className:'cat-header' },
+            React.createElement('span', { className:'cat-name' }, `${CAT_ICONS[cat]} ${cat}`),
+            React.createElement('span', { className:'cat-amounts' }, `${Math.round(amount)} € (${catCounts[cat]} tx)`)
+          ),
+          React.createElement(ProgressBar, {
+            value:amount, max:Math.max(...Object.values(catTotals))||1,
+            color:'blue'
+          })
+        )
+      )
+    ),
+
+    React.createElement('div', { className:'card', style:{marginBottom:20} },
+      React.createElement('h3', { className:'card-title' }, '💾 Export des données'),
+      React.createElement('p', { style:{fontSize:14,color:'var(--ink-muted)',marginBottom:16} },
+        'Téléchargez vos données complètes pour analyse personnalisée'
+      ),
+      React.createElement('div', { style:{display:'flex',gap:12} },
+        React.createElement('button', { className:'btn btn-primary', onClick:exportJSON },
+          '📋 Télécharger JSON'
+        ),
+        React.createElement('button', { className:'btn btn-secondary', onClick:exportCSV },
+          '📊 Télécharger CSV'
+        )
+      )
+    ),
+
+    React.createElement('div', { className:'empty', style:{padding:40,marginTop:20,background:'var(--surface)',borderRadius:'var(--radius)',border:'1px solid var(--border)'} },
+      React.createElement('div', { className:'empty-icon' }, '🤝'),
+      React.createElement('p', null, 'Ces données aident 3SG groupe à comprendre les tendances de consommation et créer des offres personnalisées')
+    )
+  );
+}
+
+// ============================================================
+// ADMIN DASHBOARD
+// ============================================================
+
+function AdminDashboard() {
+  const allUsers = AUTH.getAllUsers().filter(u => u.role === 'user');
+  
+  // Aggregate all user transactions
+  const allTransactions = [];
+  const userStats = {};
+  allUsers.forEach(user => {
+    if (mockDB.user && mockDB.user.id === user.id && mockDB.transactions) {
+      mockDB.transactions.forEach(t => allTransactions.push({ ...t, userId: user.id, userName: user.name }));
+    }
+    userStats[user.id] = { name: user.name, salary: user.salary, transactions: 0, spending: 0, profile: null };
+  });
+
+  // Calculate global stats
+  const catTotals = {};
+  const brandCount = {};
+  const allTransList = [];
+  
+  allTransactions.forEach(t => {
+    catTotals[t.category] = (catTotals[t.category]||0) + t.amount;
+    allTransList.push(t);
+  });
+
+  // Top categories globally
+  const topCategories = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const totalGlobalSpending = Object.values(catTotals).reduce((a,b)=>a+b,0);
+  const avgPerTransaction = allTransList.length > 0 ? totalGlobalSpending / allTransList.length : 0;
+
+  // Purchasing power analysis
+  const purchasingPowerData = allUsers.map(user => {
+    const userTrans = mockDB.user && mockDB.user.id === user.id ? (mockDB.transactions || []) : [];
+    const userSpending = userTrans.reduce((s,t)=>s+t.amount,0);
+    const savingsRate = ((user.salary - userSpending) / user.salary) * 100;
+    return { name: user.name, salary: user.salary, spending: userSpending, savingsRate: Math.max(0, savingsRate), transCount: userTrans.length };
+  }).sort((a,b)=>b.salary-a.salary);
+
+  // Most used expenses
+  const expenseCounts = {};
+  allTransList.forEach(t => {
+    expenseCounts[t.description] = (expenseCounts[t.description]||0) + 1;
+  });
+  const topExpenses = Object.entries(expenseCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+
+  // Behavioral insights
+  const foodieCount = allTransList.filter(t => FOODIE_KW.some(kw => t.description.toLowerCase().includes(kw))).length;
+  const shoppingCount = allTransList.filter(t => ['zara','h&m','mango','shopping','sephora'].some(kw => t.description.toLowerCase().includes(kw))).length;
+
+  return React.createElement('div', null,
+    React.createElement('h1', { style:{fontFamily:"'Instrument Serif',serif",fontSize:32,marginBottom:8} }, '📊 Dashboard Admin - 3SG Groupe'),
+    React.createElement('p', { style:{color:'var(--ink-muted)',marginBottom:32} }, 'Vue d\'ensemble de tous les utilisateurs et analyses comportementales'),
+
+    React.createElement('div', { className:'grid-3', style:{marginBottom:20} },
+      React.createElement('div', { className:'stat-card blue' },
+        React.createElement('div', { className:'stat-label' }, 'Utilisateurs actifs'),
+        React.createElement('div', { className:'stat-value' }, allUsers.length),
+        React.createElement('div', { className:'stat-sub' }, 'profils de consommateurs')
+      ),
+      React.createElement('div', { className:'stat-card green' },
+        React.createElement('div', { className:'stat-label' }, 'Total dépensé'),
+        React.createElement('div', { className:'stat-value' }, `${Math.round(totalGlobalSpending)} €`),
+        React.createElement('div', { className:'stat-sub' }, `${allTransList.length} transactions`)
+      ),
+      React.createElement('div', { className:'stat-card gold' },
+        React.createElement('div', { className:'stat-label' }, 'Ticket moyen'),
+        React.createElement('div', { className:'stat-value' }, `${Math.round(avgPerTransaction)} €`),
+        React.createElement('div', { className:'stat-sub' }, 'par transaction')
+      )
+    ),
+
+    React.createElement('div', { className:'grid-2', style:{marginBottom:20} },
+      React.createElement('div', { className:'card' },
+        React.createElement('h3', { className:'card-title' }, '🛍️ Top 5 Catégories'),
+        topCategories.length > 0
+          ? topCategories.map(([cat,amount],i) =>
+              React.createElement('div', { key:i, className:'cat-row' },
+                React.createElement('div', { className:'cat-header' },
+                  React.createElement('span', { className:'cat-name' }, `${i+1}. ${CAT_ICONS[cat]} ${cat}`),
+                  React.createElement('span', { className:'cat-amounts' }, `${Math.round(amount)} €`)
+                ),
+                React.createElement(ProgressBar, {
+                  value:amount, max:topCategories[0][1],
+                  color:'green'
+                })
+              )
+            )
+          : React.createElement('div', { className:'empty' }, React.createElement('p', null, 'Pas de données'))
+      ),
+
+      React.createElement('div', { className:'card' },
+        React.createElement('h3', { className:'card-title' }, '🎯 Analyse Comportementale'),
+        React.createElement('div', { className:'insight-card', style:{marginBottom:10} },
+          React.createElement('div', { className:'insight-icon' }, '🍽️'),
+          React.createElement('div', { className:'insight-text' }, `${foodieCount} transactions restaurant/livraison (${Math.round((foodieCount/allTransList.length)*100)}% du total)`)
+        ),
+        React.createElement('div', { className:'insight-card', style:{marginBottom:10} },
+          React.createElement('div', { className:'insight-icon' }, '🛍️'),
+          React.createElement('div', { className:'insight-text' }, `${shoppingCount} transactions shopping/mode (${Math.round((shoppingCount/allTransList.length)*100)}% du total)`)
+        ),
+        React.createElement('div', { className:'insight-card' },
+          React.createElement('div', { className:'insight-icon' }, '💸'),
+          React.createElement('div', { className:'insight-text' }, `Moyenne de ${topExpenses.length} marques/commerces différents par utilisateur`)
+        )
+      )
+    ),
+
+    React.createElement('div', { className:'card', style:{marginBottom:20} },
+      React.createElement('h3', { className:'card-title' }, '💰 Dépenses les Plus Utilisées'),
+      topExpenses.length > 0
+        ? topExpenses.map(([desc,count],i) =>
+            React.createElement('div', { key:i, className:'txn-item' },
+              React.createElement('div', { className:'txn-icon', style:{background:'var(--surface-alt)',fontWeight:600} }, i+1),
+              React.createElement('div', { className:'txn-info' },
+                React.createElement('div', { className:'txn-desc' }, desc.charAt(0).toUpperCase()+desc.slice(1)),
+                React.createElement('span', { className:'badge badge-gold' }, `${count}x`)
+              ),
+              React.createElement('div', { className:'txn-amount' }, `${Math.round((count/allTransList.length)*100)}% des transactions`)
+            )
+          )
+        : React.createElement('div', { className:'empty' }, React.createElement('p', null, 'Pas de données'))
+    ),
+
+    React.createElement('div', { className:'card' },
+      React.createElement('h3', { className:'card-title' }, '💵 Analyse du Pouvoir d\'Achat'),
+      React.createElement('div', null,
+        purchasingPowerData.map((user,i) =>
+          React.createElement('div', { key:i, className:'card', style:{marginBottom:12,background:'var(--surface)',padding:'16px'} },
+            React.createElement('div', { style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10} },
+              React.createElement('div', null,
+                React.createElement('div', { style:{fontWeight:600,fontSize:14} }, user.name),
+                React.createElement('div', { style:{fontSize:12,color:'var(--ink-muted)'} }, `Salaire: ${user.salary} € | Transactions: ${user.transCount}`)
+              ),
+              React.createElement('div', { style:{textAlign:'right'} },
+                React.createElement('div', { style:{fontFamily:"'Instrument Serif',serif",fontSize:18,color:'var(--accent)'} }, `${Math.round(user.savingsRate)}%`),
+                React.createElement('div', { style:{fontSize:11,color:'var(--ink-muted)'} }, 'taux d\'épargne')
+              )
+            ),
+            React.createElement(ProgressBar, {
+              value:user.spending, max:user.salary,
+              color: user.savingsRate >= 20 ? 'green' : user.savingsRate >= 10 ? 'gold' : 'red',
+              label:`Dépensé: ${Math.round(user.spending)} €`,
+              sublabel:`${Math.round((user.spending/user.salary)*100)}%`
+            })
+          )
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// APP ROOT
+// ============================================================
+
+function App() {
+  const initialUser = AUTH.getCurrentUser();
+  const [currentUserState, setCurrentUserState] = useState(initialUser);
+  const [page, setPage] = useState(initialUser ? (initialUser.role === 'admin' ? 'admin' : 'dashboard') : 'login');
+  const [, forceUpdate] = useState(0);
+
+  const handleLogin = (user) => {
+    setCurrentUserState(user);
+    setPage(user.role === 'admin' ? 'admin' : 'dashboard');
+  };
+
+  const handleLogout = () => {
+    AUTH.logout();
+    setCurrentUserState(null);
+    setPage('dashboard');
+  };
+
+  const navItems = currentUserState?.role === 'admin'
+    ? [{ id:'admin', label:'Admin', icon:'🛠️' }]
+    : [
+        { id:'dashboard', label:'Dashboard', icon:'📊' },
+        { id:'add', label:'Dépense', icon:'➕' },
+        { id:'insights', label:'Insights', icon:'🧠' }
+      ];
+
+  if (!currentUserState) {
+    return React.createElement('div', { id:'app' },
+      React.createElement('div', { className:'header' },
+        React.createElement('div', { className:'logo' }, 'Spend', React.createElement('span', null, 'Mind')),
+        React.createElement('div', { style:{fontSize:12,color:'var(--ink-faint)',textTransform:'uppercase',letterSpacing:'0.5px',fontWeight:600} }, 'SpendMind - Agence 3SG')
+      ),
+      React.createElement('div', { className:'main' },
+        React.createElement(LoginPage, { onLogin:handleLogin })
+      )
+    );
+  }
+
+  return React.createElement('div', { id:'app' },
+    React.createElement('div', { className:'header' },
+      React.createElement('div', { className:'logo' }, 'Spend', React.createElement('span', null, 'Mind')),
+      React.createElement('div', { style:{display:'flex',alignItems:'center',gap:12} },
+        React.createElement('nav', { className:'nav' },
+          navItems.map(item =>
+            React.createElement('button', {
+              key:item.id,
+              className:`nav-btn ${page===item.id?'active':''}`,
+              onClick:()=>setPage(item.id)
+            }, `${item.icon} ${item.label}`)
+          )
+        ),
+        React.createElement('button', {
+          className:'btn btn-secondary btn-sm',
+          onClick:handleLogout,
+          style:{padding:'10px 14px'}
+        }, '🚪 Logout')
+      )
+    ),
+    React.createElement('div', { className:'main' },
+      currentUserState.role === 'admin' && page === 'admin' && React.createElement(AdminDashboard),
+      currentUserState.role === 'user' && page === 'dashboard' && React.createElement(Dashboard, { userId: currentUserState.id }),
+      currentUserState.role === 'user' && page === 'add' && React.createElement(AddExpense, { onAdded:()=>{ forceUpdate(n=>n+1); setPage('dashboard'); } }),
+      currentUserState.role === 'user' && page === 'insights' && React.createElement(Insights)
+    )
+  );
+}
+
+ReactDOM.render(React.createElement(App), document.getElementById('app'));
+</script>
+</body>
+</html>
